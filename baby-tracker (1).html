@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BéBé Nhật Ký — Theo Dõi Sơ Sinh</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF6EE;
+    --blush: #F2C4B0;
+    --rose: #E8967A;
+    --sage: #9BB5A0;
+    --sage-light: #C8DDD0;
+    --sky: #A8C8D8;
+    --sky-light: #D4E8F0;
+    --lavender: #C4B0D4;
+    --honey: #F5D48A;
+    --honey-light: #FAF0C8;
+    --text-dark: #3A2E28;
+    --text-mid: #7A6560;
+    --text-light: #B0A09A;
+    --card-bg: rgba(255,255,255,0.72);
+    --shadow: 0 8px 32px rgba(180,130,110,0.12);
+    --shadow-hover: 0 16px 48px rgba(180,130,110,0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background decorations */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(242,196,176,0.35) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(155,181,160,0.25) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    padding: 28px 32px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(8px);
+    background: rgba(253,246,238,0.85);
+    border-bottom: 1px solid rgba(232,150,122,0.18);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--blush), var(--rose));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 12px rgba(232,150,122,0.35);
+  }
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+  .logo-text span {
+    font-size: 11px;
+    color: var(--text-light);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .header-info {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .baby-age-badge {
+    background: linear-gradient(135deg, var(--honey-light), var(--honey));
+    border: 1px solid rgba(245,212,138,0.6);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #8A6830;
+  }
+  .current-time {
+    font-size: 13px;
+    color: var(--text-mid);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* MAIN LAYOUT */
+  .main-container {
+    position: relative; z-index: 5;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  /* BABY PROFILE */
+  .baby-profile-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(232,150,122,0.2);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .baby-avatar {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--sky-light), var(--sky));
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    border: 3px solid rgba(168,200,216,0.5);
+  }
+  .baby-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+  }
+  .baby-dob {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 16px;
+  }
+  .baby-setup {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .baby-setup input {
+    border: 1px solid rgba(232,150,122,0.3);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: rgba(253,246,238,0.7);
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .baby-setup input:focus { border-color: var(--rose); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blush), var(--rose));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 12px rgba(232,150,122,0.35);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(232,150,122,0.45);
+  }
+
+  /* STATS MINI */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-mini {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+  }
+  .stat-mini:hover { transform: translateY(-2px); }
+  .stat-mini .s-icon { font-size: 22px; margin-bottom: 4px; }
+  .stat-mini .s-value {
+    font-size: 18px; font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+  .stat-mini .s-label {
+    font-size: 10px; color: var(--text-light);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+
+  /* LOG CARDS */
+  .log-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: var(--shadow);
+  }
+  .log-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* QUICK LOG BUTTONS */
+  .quick-actions {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .quick-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.5);
+  }
+  .quick-btn.milk {
+    border-color: rgba(168,200,216,0.5);
+    color: #4A7A8A;
+  }
+  .quick-btn.milk:hover { background: var(--sky-light); border-color: var(--sky); }
+  .quick-btn.pee {
+    border-color: rgba(245,212,138,0.5);
+    color: #8A7020;
+  }
+  .quick-btn.pee:hover { background: var(--honey-light); border-color: var(--honey); }
+  .quick-btn.poop {
+    border-color: rgba(155,181,160,0.5);
+    color: #3A6A4A;
+  }
+  .quick-btn.poop:hover { background: var(--sage-light); border-color: var(--sage); }
+  .quick-btn.sleep {
+    border-color: rgba(196,176,212,0.5);
+    color: #6A4A8A;
+  }
+  .quick-btn.sleep:hover { background: rgba(196,176,212,0.2); border-color: var(--lavender); }
+  .quick-btn .btn-icon { font-size: 18px; }
+
+  /* MAIN CONTENT */
+  .main-content {
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  /* TABS */
+  .tabs-bar {
+    display: flex; gap: 4px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 16px;
+    padding: 4px;
+    border: 1px solid rgba(232,150,122,0.15);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.22s;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: white;
+    color: var(--text-dark);
+    box-shadow: 0 2px 12px rgba(180,130,110,0.15);
+  }
+
+  /* LOG FORM */
+  .log-form-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: var(--shadow);
+  }
+  .log-form-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 18px;
+    color: var(--text-dark);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .form-group {
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .form-group label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    border: 1.5px solid rgba(232,150,122,0.25);
+    border-radius: 12px;
+    padding: 10px 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: rgba(253,246,238,0.6);
+    color: var(--text-dark);
+    outline: none;
+    transition: all 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--rose);
+    background: rgba(255,255,255,0.85);
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .type-selector {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .type-chip {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(232,150,122,0.25);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-mid);
+  }
+  .type-chip.active { border-color: var(--rose); background: rgba(232,150,122,0.12); color: var(--rose); font-weight: 500; }
+  .type-chip:hover:not(.active) { border-color: rgba(232,150,122,0.5); }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-secondary {
+    padding: 10px 20px;
+    border: 1.5px solid rgba(232,150,122,0.3);
+    border-radius: 12px;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--rose); color: var(--rose); }
+  .btn-save {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, var(--blush), var(--rose));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 12px rgba(232,150,122,0.35);
+  }
+  .btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(232,150,122,0.45); }
+
+  /* LOG LIST */
+  .log-list {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .log-entry {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 18px;
+    padding: 14px 18px;
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: 0 4px 16px rgba(180,130,110,0.08);
+    transition: all 0.2s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .log-entry:hover { transform: translateX(4px); box-shadow: var(--shadow-hover); }
+  .entry-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .entry-icon.milk-icon { background: var(--sky-light); }
+  .entry-icon.pee-icon { background: var(--honey-light); }
+  .entry-icon.poop-icon { background: var(--sage-light); }
+  .entry-icon.sleep-icon { background: rgba(196,176,212,0.2); }
+  .entry-details { flex: 1; }
+  .entry-title {
+    font-size: 14px; font-weight: 500;
+    color: var(--text-dark);
+  }
+  .entry-meta {
+    font-size: 12px; color: var(--text-light);
+    margin-top: 2px;
+  }
+  .entry-time {
+    font-size: 12px; color: var(--text-mid);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .entry-delete {
+    background: transparent;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .entry-delete:hover { background: rgba(232,150,122,0.12); color: var(--rose); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-light);
+  }
+  .empty-state .e-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state p { font-size: 14px; }
+
+  /* RECOMMENDATIONS */
+  .recommend-section {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .recommend-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 4px;
+  }
+  .month-selector {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .month-chip {
+    padding: 6px 12px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(232,150,122,0.25);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-mid);
+  }
+  .month-chip.active {
+    background: linear-gradient(135deg, var(--blush), var(--rose));
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 3px 8px rgba(232,150,122,0.35);
+  }
+  .month-chip:hover:not(.active) { border-color: var(--rose); color: var(--rose); }
+
+  .rec-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 20px;
+    border-left: 4px solid var(--blush);
+    border-top: 1px solid rgba(255,255,255,0.7);
+    border-right: 1px solid rgba(255,255,255,0.7);
+    border-bottom: 1px solid rgba(255,255,255,0.7);
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+  }
+  .rec-card:hover { transform: translateX(4px); }
+  .rec-card.feeding { border-left-color: var(--sky); }
+  .rec-card.sleep-rec { border-left-color: var(--lavender); }
+  .rec-card.health { border-left-color: var(--sage); }
+  .rec-card.develop { border-left-color: var(--honey); }
+  .rec-card.warning { border-left-color: #E87A7A; }
+  .rec-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+  .rec-title span { font-size: 18px; }
+  .rec-body {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-mid);
+  }
+  .rec-body ul { padding-left: 16px; margin-top: 6px; }
+  .rec-body li { margin-bottom: 3px; }
+  .rec-tag {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .rec-tag.blue { background: var(--sky-light); color: #4A7A8A; }
+  .rec-tag.purple { background: rgba(196,176,212,0.2); color: #6A4A8A; }
+  .rec-tag.green { background: var(--sage-light); color: #3A6A4A; }
+  .rec-tag.yellow { background: var(--honey-light); color: #8A7020; }
+  .rec-tag.red { background: rgba(232,122,122,0.15); color: #8A3A3A; }
+
+  /* CHART */
+  .chart-area {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: var(--shadow);
+  }
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+    padding: 8px 0;
+  }
+  .bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 8px 8px 4px 4px;
+    min-height: 4px;
+    transition: height 0.5s ease;
+    background: linear-gradient(180deg, var(--sky) 0%, var(--sky-light) 100%);
+  }
+  .bar-label {
+    font-size: 10px;
+    color: var(--text-light);
+    text-align: center;
+  }
+  .bar-val {
+    font-size: 9px;
+    color: var(--text-mid);
+    font-weight: 600;
+  }
+
+  /* ALERT */
+  .alert-banner {
+    background: rgba(232,122,122,0.1);
+    border: 1px solid rgba(232,122,122,0.3);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #8A3A3A;
+    margin-bottom: 4px;
+  }
+
+  /* HIDDEN TABS */
+  .tab-content { display: none; }
+  .tab-content.active { display: flex; flex-direction: column; gap: 16px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--text-dark);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 2px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: rgba(58,46,40,0.9);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-size: 13px;
+    z-index: 1000;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .main-container { grid-template-columns: 1fr; }
+    .sidebar { order: 2; }
+    .main-content { order: 1; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌸</div>
+    <div class="logo-text">
+      <h1>BéBé Nhật Ký</h1>
+      <span>Theo dõi chăm sóc sơ sinh</span>
+    </div>
+  </div>
+  <div class="header-info">
+    <div class="baby-age-badge" id="ageBadge">-- tháng tuổi</div>
+    <div class="current-time" id="clockDisplay">--:--</div>
+  </div>
+</header>
+
+<div class="main-container">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <!-- Baby Profile -->
+    <div class="baby-profile-card">
+      <div class="baby-avatar" id="babyAvatarDisplay">👶</div>
+      <div id="babyInfoDisplay" style="display:none">
+        <div class="baby-name" id="displayName">Bé yêu</div>
+        <div class="baby-dob" id="displayDob">Ngày sinh: --/--/----</div>
+      </div>
+      <div class="baby-setup" id="babySetup">
+        <input type="text" id="babyNameInput" placeholder="Tên bé..." />
+        <input type="date" id="babyDobInput" />
+        <select id="babyGenderInput" style="border:1px solid rgba(232,150,122,0.3);border-radius:12px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:13px;background:rgba(253,246,238,0.7);color:var(--text-dark);outline:none;">
+          <option value="girl">Bé gái 👧</option>
+          <option value="boy">Bé trai 👦</option>
+        </select>
+        <button class="btn-primary" onclick="saveBabyProfile()">💾 Lưu thông tin bé</button>
+      </div>
+    </div>
+
+    <!-- Today Stats -->
+    <div class="stats-row">
+      <div class="stat-mini">
+        <div class="s-icon">🍼</div>
+        <div class="s-value" id="statMilk">0</div>
+        <div class="s-label">ml sữa hôm nay</div>
+      </div>
+      <div class="stat-mini">
+        <div class="s-icon">🚿</div>
+        <div class="s-value" id="statPee">0</div>
+        <div class="s-label">lần tè hôm nay</div>
+      </div>
+      <div class="stat-mini">
+        <div class="s-icon">💩</div>
+        <div class="s-value" id="statPoop">0</div>
+        <div class="s-label">lần ị hôm nay</div>
+      </div>
+      <div class="stat-mini">
+        <div class="s-icon">😴</div>
+        <div class="s-value" id="statSleep">0</div>
+        <div class="s-label">giờ ngủ hôm nay</div>
+      </div>
+    </div>
+
+    <!-- Quick Log -->
+    <div class="log-card">
+      <h3>⚡ Ghi nhanh</h3>
+      <div class="quick-actions">
+        <button class="quick-btn milk" onclick="quickLog('milk')">
+          <span class="btn-icon">🍼</span> Cho bú / bú bình
+        </button>
+        <button class="quick-btn pee" onclick="quickLog('pee')">
+          <span class="btn-icon">💛</span> Tã ướt (tè)
+        </button>
+        <button class="quick-btn poop" onclick="quickLog('poop')">
+          <span class="btn-icon">💩</span> Tã bẩn (ị)
+        </button>
+        <button class="quick-btn sleep" onclick="quickLog('sleep')">
+          <span class="btn-icon">😴</span> Bắt đầu ngủ
+        </button>
+      </div>
+    </div>
+
+    <!-- Last feed alert -->
+    <div class="log-card">
+      <h3>⏰ Nhắc nhở</h3>
+      <div id="reminderContent" style="font-size:13px;color:var(--text-mid);line-height:1.7;">
+        <div>🍼 Lần bú gần nhất:<br><strong id="lastMilkTime">Chưa có dữ liệu</strong></div>
+        <div style="margin-top:8px;">💩 Lần ị gần nhất:<br><strong id="lastPoopTime">Chưa có dữ liệu</strong></div>
+        <div style="margin-top:8px;">😴 Lần ngủ gần nhất:<br><strong id="lastSleepTime">Chưa có dữ liệu</strong></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('log')">📝 Nhật ký</button>
+      <button class="tab-btn" onclick="switchTab('chart')">📊 Biểu đồ</button>
+      <button class="tab-btn" onclick="switchTab('recommend')">✨ Tư vấn</button>
+    </div>
+
+    <!-- TAB: LOG -->
+    <div id="tab-log" class="tab-content active">
+      <!-- Alert -->
+      <div id="feedAlert" class="alert-banner" style="display:none;">
+        ⚠️ <span id="alertText"></span>
+      </div>
+
+      <!-- Log Form -->
+      <div class="log-form-card">
+        <h2>✍️ Ghi chép mới</h2>
+        <div style="margin-bottom:14px;">
+          <div class="type-selector">
+            <button class="type-chip active" data-type="milk" onclick="selectType('milk', this)">🍼 Bú sữa</button>
+            <button class="type-chip" data-type="pee" onclick="selectType('pee', this)">💛 Tã ướt</button>
+            <button class="type-chip" data-type="poop" onclick="selectType('poop', this)">💩 Tã bẩn</button>
+            <button class="type-chip" data-type="sleep" onclick="selectType('sleep', this)">😴 Ngủ</button>
+            <button class="type-chip" data-type="wakeup" onclick="selectType('wakeup', this)">☀️ Thức dậy</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Ngày</label>
+            <input type="date" id="logDate" />
+          </div>
+          <div class="form-group">
+            <label>Giờ</label>
+            <input type="time" id="logTime" />
+          </div>
+          <!-- Milk specific -->
+          <div class="form-group" id="milkAmountGroup">
+            <label>Khối lượng sữa (ml)</label>
+            <input type="number" id="milkAmount" placeholder="vd: 80" min="0" max="500" />
+          </div>
+          <div class="form-group" id="milkTypeGroup">
+            <label>Loại sữa</label>
+            <select id="milkType">
+              <option value="breast">Sữa mẹ trực tiếp</option>
+              <option value="pumped">Sữa mẹ hút ra</option>
+              <option value="formula">Sữa công thức</option>
+              <option value="mixed">Hỗn hợp</option>
+            </select>
+          </div>
+          <!-- Sleep duration -->
+          <div class="form-group" id="sleepDurGroup" style="display:none;">
+            <label>Thời gian ngủ (phút)</label>
+            <input type="number" id="sleepDuration" placeholder="vd: 90" min="0" />
+          </div>
+          <!-- Poop color -->
+          <div class="form-group" id="poopColorGroup" style="display:none;">
+            <label>Màu phân</label>
+            <select id="poopColor">
+              <option value="yellow">Vàng (bình thường)</option>
+              <option value="green">Xanh lá</option>
+              <option value="brown">Nâu</option>
+              <option value="black">Đen (phân su)</option>
+              <option value="white">Trắng/Xám (cần gặp BS)</option>
+              <option value="red">Đỏ (cần gặp BS)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>Ghi chú</label>
+          <textarea id="logNote" placeholder="Thêm ghi chú (không bắt buộc)..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn-secondary" onclick="clearForm()">🔄 Xóa</button>
+          <button class="btn-save" onclick="saveLog()">💾 Lưu ghi chép</button>
+        </div>
+      </div>
+
+      <!-- Log History -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <div class="section-title" style="font-size:16px;">📋 Lịch sử hôm nay</div>
+          </div>
+          <select id="filterType" onchange="renderLogs()" style="border:1px solid rgba(232,150,122,0.3);border-radius:10px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:12px;background:rgba(253,246,238,0.7);color:var(--text-dark);outline:none;">
+            <option value="all">Tất cả</option>
+            <option value="milk">🍼 Sữa</option>
+            <option value="pee">💛 Tã ướt</option>
+            <option value="poop">💩 Tã bẩn</option>
+            <option value="sleep">😴 Ngủ</option>
+          </select>
+        </div>
+        <div class="log-list" id="logList">
+          <div class="empty-state">
+            <div class="e-icon">📖</div>
+            <p>Chưa có ghi chép nào hôm nay<br>Hãy bắt đầu theo dõi bé yêu!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CHART -->
+    <div id="tab-chart" class="tab-content">
+      <div class="chart-area">
+        <div class="chart-title">🍼 Lượng sữa 7 ngày gần nhất (ml)</div>
+        <div class="bar-chart" id="milkChart"></div>
+      </div>
+      <div class="chart-area">
+        <div class="chart-title">🚿💩 Tã ướt & tã bẩn 7 ngày (lần)</div>
+        <div class="bar-chart" id="diaperChart"></div>
+      </div>
+      <div class="chart-area">
+        <div class="chart-title">😴 Thời gian ngủ 7 ngày (phút)</div>
+        <div class="bar-chart" id="sleepChart"></div>
+      </div>
+    </div>
+
+    <!-- TAB: RECOMMEND -->
+    <div id="tab-recommend" class="tab-content">
+      <div class="log-form-card">
+        <div class="section-title">✨ Tư vấn chăm sóc theo tháng tuổi</div>
+        <div class="section-sub">Chọn tháng tuổi của bé để xem hướng dẫn chi tiết</div>
+        <div class="month-selector" id="monthSelector"></div>
+      </div>
+      <div class="recommend-section" id="recommendContent"></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== STATE ==========
+let logs = JSON.parse(localStorage.getItem('bebe_logs') || '[]');
+let babyProfile = JSON.parse(localStorage.getItem('bebe_profile') || '{}');
+let selectedType = 'milk';
+let selectedMonth = 0;
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded', () => {
+  // Set defaults
+  const now = new Date();
+  document.getElementById('logDate').value = now.toISOString().split('T')[0];
+  document.getElementById('logTime').value = now.toTimeString().slice(0,5);
+
+  // Clock
+  setInterval(() => {
+    document.getElementById('clockDisplay').textContent =
+      new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  }, 1000);
+
+  // Load profile
+  if (babyProfile.name) loadBabyProfile();
+
+  // Build month selector
+  buildMonthSelector();
+
+  // Render logs
+  renderLogs();
+  updateStats();
+  renderCharts();
+  checkAlerts();
+  updateReminders();
+
+  // Default recommend
+  selectedMonth = babyProfile.dob ? getBabyAgeMonths() : 0;
+  if (selectedMonth > 12) selectedMonth = 12;
+  updateMonthSelector();
+  renderRecommend();
+});
+
+function getBabyAgeMonths() {
+  if (!babyProfile.dob) return 0;
+  const dob = new Date(babyProfile.dob);
+  const now = new Date();
+  return Math.floor((now - dob) / (1000*60*60*24*30.44));
+}
+
+function saveBabyProfile() {
+  const name = document.getElementById('babyNameInput').value.trim();
+  const dob = document.getElementById('babyDobInput').value;
+  const gender = document.getElementById('babyGenderInput').value;
+  if (!name || !dob) { showToast('Vui lòng nhập tên và ngày sinh bé!'); return; }
+  babyProfile = { name, dob, gender };
+  localStorage.setItem('bebe_profile', JSON.stringify(babyProfile));
+  loadBabyProfile();
+  showToast('✅ Đã lưu thông tin bé!');
+}
+
+function loadBabyProfile() {
+  document.getElementById('babySetup').style.display = 'none';
+  document.getElementById('babyInfoDisplay').style.display = 'block';
+  document.getElementById('displayName').textContent = babyProfile.name;
+  const dob = new Date(babyProfile.dob);
+  document.getElementById('displayDob').textContent = `Ngày sinh: ${dob.toLocaleDateString('vi-VN')}`;
+  document.getElementById('babyAvatarDisplay').textContent = babyProfile.gender === 'boy' ? '👦' : '👧';
+
+  const months = getBabyAgeMonths();
+  document.getElementById('ageBadge').textContent = `${months} tháng tuổi`;
+
+  selectedMonth = Math.min(months, 12);
+  updateMonthSelector();
+  renderRecommend();
+}
+
+// ========== TABS ==========
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+  if (tab === 'chart') renderCharts();
+}
+
+// ========== TYPE SELECT ==========
+function selectType(type, el) {
+  selectedType = type;
+  document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  // Show/hide fields
+  const isMilk = type === 'milk';
+  const isSleep = type === 'sleep' || type === 'wakeup';
+  const isPoop = type === 'poop';
+  document.getElementById('milkAmountGroup').style.display = isMilk ? '' : 'none';
+  document.getElementById('milkTypeGroup').style.display = isMilk ? '' : 'none';
+  document.getElementById('sleepDurGroup').style.display = isSleep ? '' : 'none';
+  document.getElementById('poopColorGroup').style.display = isPoop ? '' : 'none';
+}
+
+// ========== LOGGING ==========
+function saveLog() {
+  const date = document.getElementById('logDate').value;
+  const time = document.getElementById('logTime').value;
+  const note = document.getElementById('logNote').value.trim();
+  if (!date || !time) { showToast('Vui lòng nhập ngày và giờ!'); return; }
+
+  const entry = {
+    id: Date.now(),
+    type: selectedType,
+    date, time, note,
+    datetime: new Date(`${date}T${time}`).getTime()
+  };
+
+  if (selectedType === 'milk') {
+    entry.amount = parseInt(document.getElementById('milkAmount').value) || 0;
+    entry.milkType = document.getElementById('milkType').value;
+  }
+  if (selectedType === 'sleep' || selectedType === 'wakeup') {
+    entry.duration = parseInt(document.getElementById('sleepDuration').value) || 0;
+  }
+  if (selectedType === 'poop') {
+    entry.color = document.getElementById('poopColor').value;
+  }
+
+  logs.unshift(entry);
+  localStorage.setItem('bebe_logs', JSON.stringify(logs));
+
+  // Warning for abnormal poop
+  if (selectedType === 'poop' && (entry.color === 'white' || entry.color === 'red')) {
+    showToast('⚠️ Màu phân bất thường! Vui lòng tham khảo bác sĩ ngay!');
+  } else {
+    showToast('✅ Đã lưu ghi chép!');
+  }
+
+  clearForm();
+  renderLogs();
+  updateStats();
+  updateReminders();
+  checkAlerts();
+}
+
+function quickLog(type) {
+  const now = new Date();
+  const entry = {
+    id: Date.now(),
+    type,
+    date: now.toISOString().split('T')[0],
+    time: now.toTimeString().slice(0,5),
+    note: 'Ghi nhanh',
+    datetime: now.getTime()
+  };
+  if (type === 'milk') { entry.amount = 0; entry.milkType = 'breast'; }
+  if (type === 'sleep') { entry.duration = 0; }
+  if (type === 'poop') { entry.color = 'yellow'; }
+  logs.unshift(entry);
+  localStorage.setItem('bebe_logs', JSON.stringify(logs));
+  showToast('⚡ Đã ghi nhanh!');
+  renderLogs();
+  updateStats();
+  updateReminders();
+}
+
+function deleteLog(id) {
+  logs = logs.filter(l => l.id !== id);
+  localStorage.setItem('bebe_logs', JSON.stringify(logs));
+  renderLogs();
+  updateStats();
+  updateReminders();
+  showToast('🗑️ Đã xóa ghi chép');
+}
+
+function clearForm() {
+  document.getElementById('milkAmount').value = '';
+  document.getElementById('logNote').value = '';
+  document.getElementById('sleepDuration').value = '';
+  document.getElementById('poopColor').value = 'yellow';
+  const now = new Date();
+  document.getElementById('logDate').value = now.toISOString().split('T')[0];
+  document.getElementById('logTime').value = now.toTimeString().slice(0,5);
+}
+
+// ========== RENDER LOGS ==========
+function renderLogs() {
+  const filter = document.getElementById('filterType').value;
+  const today = new Date().toISOString().split('T')[0];
+  let filtered = logs.filter(l => l.date === today);
+  if (filter !== 'all') filtered = filtered.filter(l => l.type === filter);
+  filtered.sort((a,b) => b.datetime - a.datetime);
+
+  const container = document.getElementById('logList');
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div class="e-icon">📖</div><p>Chưa có ghi chép nào${filter !== 'all' ? ' cho mục này' : ''} hôm nay</p></div>`;
+    return;
+  }
+
+  const typeMap = {
+    milk: { icon: '🍼', label: 'Bú sữa', cls: 'milk-icon', color: '#4A7A8A' },
+    pee: { icon: '💛', label: 'Tã ướt', cls: 'pee-icon', color: '#8A7020' },
+    poop: { icon: '💩', label: 'Tã bẩn', cls: 'poop-icon', color: '#3A6A4A' },
+    sleep: { icon: '😴', label: 'Ngủ', cls: 'sleep-icon', color: '#6A4A8A' },
+    wakeup: { icon: '☀️', label: 'Thức dậy', cls: 'sleep-icon', color: '#6A4A8A' },
+  };
+  const milkTypeLabel = { breast:'Sữa mẹ trực tiếp', pumped:'Sữa mẹ hút', formula:'Sữa công thức', mixed:'Hỗn hợp' };
+  const poopColorLabel = { yellow:'Vàng', green:'Xanh lá', brown:'Nâu', black:'Đen (phân su)', white:'⚠️ Trắng/Xám', red:'⚠️ Đỏ' };
+
+  container.innerHTML = filtered.map(l => {
+    const t = typeMap[l.type] || typeMap.milk;
+    let meta = '';
+    if (l.type === 'milk') meta = `${l.amount ? l.amount+'ml · ' : ''}${milkTypeLabel[l.milkType] || ''}`;
+    if (l.type === 'sleep' || l.type === 'wakeup') meta = l.duration ? `${l.duration} phút` : '';
+    if (l.type === 'poop') meta = poopColorLabel[l.color] || '';
+    if (l.note && l.note !== 'Ghi nhanh') meta += (meta ? ' · ' : '') + l.note;
+    return `<div class="log-entry">
+      <div class="entry-icon ${t.cls}">${t.icon}</div>
+      <div class="entry-details">
+        <div class="entry-title">${t.label}</div>
+        <div class="entry-meta">${meta || '—'}</div>
+      </div>
+      <div class="entry-time">${l.time}</div>
+      <button class="entry-delete" onclick="deleteLog(${l.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ========== STATS ==========
+function updateStats() {
+  const today = new Date().toISOString().split('T')[0];
+  const todayLogs = logs.filter(l => l.date === today);
+  const milk = todayLogs.filter(l => l.type === 'milk').reduce((s,l) => s + (l.amount||0), 0);
+  const pee = todayLogs.filter(l => l.type === 'pee').length;
+  const poop = todayLogs.filter(l => l.type === 'poop').length;
+  const sleep = todayLogs.filter(l => l.type === 'sleep').reduce((s,l) => s + (l.duration||0), 0);
+  document.getElementById('statMilk').textContent = milk;
+  document.getElementById('statPee').textContent = pee;
+  document.getElementById('statPoop').textContent = poop;
+  document.getElementById('statSleep').textContent = Math.round(sleep/60 * 10) / 10;
+}
+
+function updateReminders() {
+  const lastMilk = logs.find(l => l.type === 'milk');
+  const lastPoop = logs.find(l => l.type === 'poop');
+  const lastSleep = logs.find(l => l.type === 'sleep');
+  const fmt = l => l ? `${l.date === new Date().toISOString().split('T')[0] ? 'Hôm nay' : l.date} lúc ${l.time}` : 'Chưa có';
+  document.getElementById('lastMilkTime').textContent = fmt(lastMilk);
+  document.getElementById('lastPoopTime').textContent = fmt(lastPoop);
+  document.getElementById('lastSleepTime').textContent = fmt(lastSleep);
+}
+
+function checkAlerts() {
+  const lastMilk = logs.find(l => l.type === 'milk');
+  const alertEl = document.getElementById('feedAlert');
+  if (lastMilk) {
+    const diff = (Date.now() - lastMilk.datetime) / 3600000;
+    if (diff > 3) {
+      alertEl.style.display = 'flex';
+      document.getElementById('alertText').textContent = `Bé chưa bú sữa trong ${Math.round(diff)} giờ! Hãy kiểm tra bé nhé.`;
+      return;
+    }
+  }
+  alertEl.style.display = 'none';
+}
+
+// ========== CHARTS ==========
+function renderCharts() {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  const dayLabels = days.map(d => {
+    const dt = new Date(d);
+    return d === new Date().toISOString().split('T')[0] ? 'Hôm nay' : `${dt.getDate()}/${dt.getMonth()+1}`;
+  });
+
+  // Milk
+  const milkData = days.map(d => logs.filter(l=>l.date===d && l.type==='milk').reduce((s,l)=>s+(l.amount||0),0));
+  renderBarChart('milkChart', milkData, dayLabels, 'var(--sky)', 'ml');
+
+  // Diaper
+  const peeData = days.map(d => logs.filter(l=>l.date===d && l.type==='pee').length);
+  const poopData = days.map(d => logs.filter(l=>l.date===d && l.type==='poop').length);
+  const diaperData = days.map((_, i) => peeData[i] + poopData[i]);
+  renderBarChart('diaperChart', diaperData, dayLabels, 'var(--sage)', 'lần');
+
+  // Sleep
+  const sleepData = days.map(d => logs.filter(l=>l.date===d && l.type==='sleep').reduce((s,l)=>s+(l.duration||0),0));
+  renderBarChart('sleepChart', sleepData, dayLabels, 'var(--lavender)', 'phút');
+}
+
+function renderBarChart(id, data, labels, color, unit) {
+  const max = Math.max(...data, 1);
+  const el = document.getElementById(id);
+  el.innerHTML = data.map((v, i) => {
+    const h = Math.max(4, Math.round((v/max)*100));
+    return `<div class="bar-wrap">
+      <div class="bar-val">${v}${unit}</div>
+      <div class="bar" style="height:${h}%;background:linear-gradient(180deg, ${color} 0%, ${color}80 100%);"></div>
+      <div class="bar-label">${labels[i]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ========== RECOMMENDATIONS ==========
+const recommendations = {
+  0: { // Sơ sinh - tháng 1
+    title: "Sơ sinh (0–1 tháng)",
+    recs: [
+      { type: 'feeding', icon: '🍼', title: 'Chế độ bú sữa', tag: 'blue', tagText: 'Dinh dưỡng', body: `Bé cần bú theo nhu cầu, thường <strong>8–12 lần/ngày</strong>. Mỗi lần bú từ 20–40ml (sữa công thức) hoặc cho bú đến khi bé tự rời. Dấu hiệu no: bé thả vú/bình, tay buông lỏng, ngủ. Đừng để bé nhịn quá 3 giờ.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Bé ngủ <strong>16–18 giờ/ngày</strong>, chia thành nhiều giấc ngắn 2–4 giờ. Cho bé ngủ ngửa, tránh vật mềm trong cũi. Chưa phân biệt ngày đêm nên ba mẹ cần ngủ khi bé ngủ.` },
+      { type: 'health', icon: '🏥', title: 'Chăm sóc sức khỏe', tag: 'green', tagText: 'Y tế', body: `Vệ sinh rốn hàng ngày bằng cồn y tế cho đến khi rốn rụng. Tắm bé nước ấm ~3 lần/tuần. Theo dõi vàng da—bình thường sau 1 tuần hết. Tiêm phòng: Viêm gan B ngay sau sinh.`, warning: false },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé nhận ra giọng mẹ/ba. Nhìn tốt trong khoảng 20–30cm. Hay giật mình là bình thường (phản xạ Moro). Nói chuyện và hát nhẹ nhàng với bé thường xuyên.` },
+      { type: 'warning', icon: '⚠️', title: 'Dấu hiệu cần gặp bác sĩ', tag: 'red', tagText: 'Cảnh báo', body: `Đưa bé đi khám ngay nếu: sốt cao trên 38°C, bỏ bú quá 2 lần liên tiếp, phân trắng/đỏ/đen sau ngày 4, nôn ói mạnh (vọt xa), khóc ngất không dỗ được, thở nhanh/khó thở.` }
+    ]
+  },
+  1: {
+    title: "1–2 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🍼', title: 'Chế độ bú sữa', tag: 'blue', tagText: 'Dinh dưỡng', body: `Khoảng <strong>7–9 lần/ngày</strong>, mỗi 2.5–3 giờ. Lượng sữa công thức 60–90ml/lần. Bé tăng cân tốt là 150–200g/tuần. Bé bú đủ nếu có 6–8 tã ướt/ngày.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>15–17 giờ/ngày</strong>. Bắt đầu xuất hiện 1 giấc dài hơn vào ban đêm (~4–5 giờ). Tạo thói quen: tắm → bú → ngủ giúp bé nhận biết giờ ngủ đêm.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé bắt đầu <strong>nở nụ cười xã hội</strong> (cười đáp lại). Theo dõi mặt người. Phát ra âm thanh "ồ", "à". Tummy time 3–5 phút/lần, 2–3 lần/ngày để phát triển cơ cổ.` },
+      { type: 'health', icon: '💉', title: 'Tiêm phòng', tag: 'green', tagText: 'Y tế', body: `Tháng 2: Tiêm <strong>5 trong 1</strong> (DPT-VGB-Hib), bại liệt uống, Rotavirus. Theo dõi sau tiêm: sốt nhẹ, sưng tại chỗ tiêm là bình thường. Dùng Paracetamol nếu sốt > 38.5°C.` }
+    ]
+  },
+  2: {
+    title: "2–3 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🍼', title: 'Chế độ bú sữa', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>6–7 lần/ngày</strong>, khoảng cách 3–3.5 giờ. Sữa công thức 90–120ml/lần. Bé sẽ bắt đầu ít ăn đêm hơn. Không cần nước, sữa mẹ/công thức cung cấp đủ nước.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>14–16 giờ/ngày</strong>. Nhiều bé ngủ 5–6 giờ liên tục ban đêm. Bắt đầu tạo lịch ngủ nhất định. Phòng tối, mát (26–28°C) giúp bé ngủ sâu hơn.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé cười to thành tiếng. Theo dõi vật di chuyển bằng mắt. Nhấc đầu 45° khi nằm sấp. Bắt đầu "nói chuyện" ê a. Cho bé nghe nhạc nhẹ, đọc sách tranh màu sắc tươi.` },
+      { type: 'health', icon: '🛁', title: 'Chăm sóc', tag: 'green', tagText: 'Chăm sóc', body: `Tắm bé mỗi ngày hoặc cách ngày. Cắt móng tay khi bé ngủ. Massage nhẹ toàn thân sau tắm giúp bé thư giãn và tăng cường liên kết. Tummy time tăng dần 10–15 phút.` }
+    ]
+  },
+  3: {
+    title: "3–4 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🍼', title: 'Chế độ bú sữa', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>5–6 lần/ngày</strong>. Sữa công thức 120–150ml/lần. Bé có thể qua <strong>"khủng hoảng tăng trưởng"</strong> tháng 3–4, đòi bú nhiều hơn trong vài ngày—đây là bình thường.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>13–15 giờ/ngày</strong>. Nhiều bé ngủ xuyên đêm 6–8 giờ. Một số bé có <strong>rối loạn giấc ngủ tháng 4</strong>—thức nhiều đêm hơn do não phát triển, không đáng lo.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé <strong>cầm nắm đồ vật</strong>, đưa tay vào miệng. Nằm sấp nhấc đầu 90°. Bắt đầu nhận ra người thân. Cho bé chơi xúc xắc, đồ vật màu sắc tươi sáng.` },
+      { type: 'health', icon: '💉', title: 'Tiêm phòng', tag: 'green', tagText: 'Y tế', body: `Tháng 3–4: Mũi 2 <strong>5 trong 1</strong>, mũi 2 bại liệt, mũi 2 Rotavirus. Tiêm não mô cầu nếu có điều kiện.` }
+    ]
+  },
+  4: {
+    title: "4–5 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🍼', title: 'Chế độ bú sữa', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>5 lần/ngày</strong>, 150–180ml sữa CT/lần. Bé sẽ trở nên <strong>mất tập trung khi bú</strong>—bình thường. Chưa nên cho ăn dặm ở giai đoạn này.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>12–15 giờ/ngày</strong>. Có 3 giấc ngủ ngày. Bắt đầu tập thói quen tự ngủ—đặt bé xuống khi buồn ngủ nhưng chưa ngủ.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé lật người (ngửa→sấp). Ngồi có đỡ. Chạm, cầm đồ vật và đưa vào miệng để khám phá. Bắt đầu nhận biết tên của mình.` },
+      { type: 'warning', icon: '⚠️', title: 'Chú ý an toàn', tag: 'red', tagText: 'An toàn', body: `Bé đã biết lật nên <strong>KHÔNG bao giờ để bé một mình</strong> trên cao (bàn thay tã, giường có thành thấp). Cất xa tầm tay các vật nhỏ có thể nuốt.` }
+    ]
+  },
+  5: {
+    title: "5–6 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🌽', title: 'Chuẩn bị ăn dặm', tag: 'blue', tagText: 'Dinh dưỡng', body: `Dấu hiệu sẵn sàng ăn dặm: ngồi vững có đỡ, tò mò với thức ăn, biếng bú. Có thể bắt đầu ăn dặm từ <strong>đủ 6 tháng</strong>. Sữa vẫn là thức ăn chính.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>12–14 giờ/ngày</strong>. Còn 3 giấc ngủ ngày, dần chuyển 2 giấc. Giấc đêm 9–11 giờ. Tạo phòng tối và yên tĩnh cho bé ngủ đêm.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé <strong>ngồi có đỡ</strong>, lật sấp↔ngửa. Chuyển đồ vật tay này sang tay kia. Nhận ra gương. Bắt đầu thấy lo lắng với người lạ. Ê a nhiều hơn: "ba ba", "ma ma".` },
+      { type: 'health', icon: '💉', title: 'Tiêm phòng', tag: 'green', tagText: 'Y tế', body: `Tháng 5–6: Mũi 3 <strong>5 trong 1</strong>, mũi 3 bại liệt, mũi 3 Rotavirus. Khám sức khỏe định kỳ, đo cân nặng, chiều dài.` }
+    ]
+  },
+  6: {
+    title: "6–7 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🌽', title: 'Ăn dặm bắt đầu', tag: 'blue', tagText: 'Dinh dưỡng', body: `Bắt đầu với <strong>bột loãng</strong> 1 lần/ngày, 2–3 muỗng. Tăng dần lượng và độ đặc. Thứ tự thử: ngũ cốc → rau củ → trái cây → thịt. Thử từng loại mới, cách 3 ngày để kiểm tra dị ứng. <strong>Sữa vẫn là chính: 700–900ml/ngày.</strong>` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>12–14 giờ/ngày</strong>. 2–3 giấc ngủ ngày. Giờ đi ngủ đêm cố định (18:30–20:00) giúp bé ngủ sâu hơn.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé <strong>ngồi không cần đỡ</strong>. Bắt đầu bò (một số bé). Khám phá bằng miệng—đảm bảo đồ vật an toàn. Hiểu "không". Chơi ú òa rất vui.` },
+      { type: 'health', icon: '🦷', title: 'Mọc răng', tag: 'green', tagText: 'Sức khỏe', body: `Thường mọc <strong>2 răng cửa dưới</strong> đầu tiên. Bé hay chảy nước dãi, cắn đồ vật, quấy khóc. Dùng gum massager lạnh giúp bé dễ chịu. Thăm khám nha khoa trẻ em đầu tiên.` }
+    ]
+  },
+  7: {
+    title: "7–8 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🥣', title: 'Chế độ ăn dặm', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>2 bữa/ngày</strong>, mỗi bữa 100–150ml bột đặc. Đưa vào thực đơn: thịt gà, cá, đậu phụ, trứng (lòng đỏ). Tránh: mật ong, muối, đường thêm. Sữa: 600–800ml/ngày.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>11–14 giờ/ngày</strong>. Chuyển sang 2 giấc ngủ ngày (sáng + chiều). Bé có thể thức đêm nhiều do <strong>lo lắng phân ly</strong>—hãy trấn an bé nhẹ nhàng.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé <strong>bò</strong> và <strong>tự kéo đứng</strong> lên. Cầm đồ vật bằng ngón cái và trỏ (kẹp nhíp). Bắt đầu sợ người lạ mạnh hơn. Hiểu câu lệnh đơn giản.` },
+      { type: 'warning', icon: '⚠️', title: 'An toàn khi bò', tag: 'red', tagText: 'An toàn', body: `Bao che góc nhọn đồ nội thất. Chặn cầu thang. Cất xa ổ điện, dây điện, đồ vật nhỏ. Bé bây giờ di chuyển nhanh hơn bạn nghĩ!` }
+    ]
+  },
+  8: {
+    title: "8–9 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🥣', title: 'Chế độ ăn dặm', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>2–3 bữa/ngày</strong>. Cháo đặc, mềm, đa dạng thực phẩm. Cho bé tự cầm thức ăn mềm để ăn (finger food): chuối mềm, khoai lang hấp, bánh mì mềm. Rất tốt cho phát triển vận động tinh.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>11–14 giờ/ngày</strong>, 2 giấc ngủ ngày. Nếu bé kháng cự ngủ, kiểm tra xem bé có quá mệt không—đặt xuống trước khi quá mệt.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé đứng vịn, đi men. Nói "mama", "baba" có chủ ý. Vẫy tay chào. Chơi ném đồ (rồi nhờ nhặt lên!). Đọc sách ảnh to, chỉ hình và gọi tên đồ vật.` },
+      { type: 'health', icon: '💉', title: 'Tiêm phòng', tag: 'green', tagText: 'Y tế', body: `Tháng 9: Tiêm <strong>sởi lần 1</strong> (nếu theo lịch tiêm chủng mở rộng). Xem xét tiêm cúm hàng năm từ tháng 6 tuổi trở lên.` }
+    ]
+  },
+  9: {
+    title: "9–10 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🥣', title: 'Chế độ ăn', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>3 bữa chính + 1–2 bữa phụ</strong>/ngày. Cháo đặc nhiều nhân, hoặc cơm nát. Thêm dầu oliu/dầu cá vào bữa ăn. Nước lọc 60–120ml/ngày. Sữa 400–600ml/ngày.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>11–14 giờ/ngày</strong>. Một số bé sắp chuyển sang 1 giấc ngủ ngày. Lịch sinh hoạt cố định rất quan trọng giai đoạn này.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé <strong>đứng không cần vịn</strong> vài giây. Hiểu ~20 từ. Bắt chước hành động người lớn. Chỉ tay vào thứ muốn. Chơi trò giả vờ đơn giản.` },
+      { type: 'warning', icon: '⚠️', title: 'Không cho bé ăn', tag: 'red', tagText: 'Dinh dưỡng', body: `Tránh hoàn toàn: mật ong (nguy cơ ngộ độc botulism), sữa bò nguyên chất, thực phẩm cứng/tròn/nhỏ (nguy cơ sặc), muối thêm, thực phẩm nhiều đường.` }
+    ]
+  },
+  10: {
+    title: "10–11 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🍽️', title: 'Chế độ ăn', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>3 bữa chính + 2 bữa phụ</strong>. Bé ăn được cơm nát, thức ăn gia đình nhạt. Cho bé ngồi cùng bàn ăn với gia đình—giúp phát triển kỹ năng ăn và ngôn ngữ. Tự cầm thìa tập ăn.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>11–14 giờ/ngày</strong>. Vẫn 2 giấc ngủ ngày, hoặc chuyển 1 giấc dài. Ngủ đêm liên tục 10–12 giờ.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé <strong>sắp đi bước đầu tiên</strong>! Đứng vững, bước men. Nói 2–3 từ có nghĩa. Hiểu "đưa cho mẹ", "không". Phát triển cá tính—có thể ăn vạ khi không được ý.` },
+      { type: 'health', icon: '🦷', title: 'Chăm sóc răng', tag: 'green', tagText: 'Sức khỏe', body: `Đến tháng 10–11, bé có khoảng <strong>4–6 răng</strong>. Đánh răng 2 lần/ngày bằng bàn chải mềm, kem đánh răng không flo (hoặc lượng nhỏ bằng hạt gạo). Tránh cho bé bú bình khi ngủ.` }
+    ]
+  },
+  11: {
+    title: "11–12 tháng tuổi",
+    recs: [
+      { type: 'feeding', icon: '🍽️', title: 'Chế độ ăn', tag: 'blue', tagText: 'Dinh dưỡng', body: `<strong>3 bữa chính + 2 bữa phụ</strong>. Thức ăn gia đình nhạt. Sữa 360–480ml/ngày. Chuẩn bị chuyển từ sữa công thức sang sữa nguyên chất sau 12 tháng.` },
+      { type: 'sleep-rec', icon: '😴', title: 'Giấc ngủ', tag: 'purple', tagText: 'Ngủ nghỉ', body: `Ngủ <strong>11–14 giờ/ngày</strong>. Chuyển sang 1 giấc ngủ ngày (1.5–2.5 giờ). Ngủ đêm 10–12 giờ liên tục.` },
+      { type: 'develop', icon: '🌱', title: 'Phát triển', tag: 'yellow', tagText: 'Phát triển', body: `Bé <strong>đi những bước đầu tiên!</strong> Nói 3–5 từ có nghĩa. Hiểu câu đơn giản. Chơi giả vờ (cho búp bê ăn). Nhận biết hình ảnh trong sách. <em>Đây là giai đoạn kỳ diệu nhất!</em>` },
+      { type: 'health', icon: '🎂', title: 'Chuẩn bị sinh nhật 1 tuổi', tag: 'green', tagText: 'Y tế', body: `Khám sức khỏe toàn diện tháng 12. Xét nghiệm máu đánh giá thiếu máu/thiếu sắt. Tiêm: Viêm não Nhật Bản (nếu chưa), thủy đậu, MMR (sởi-quai bị-rubella lần 2 nếu đủ tuổi theo lịch).` },
+      { type: 'warning', icon: '✨', title: 'Lời chúc đặc biệt', tag: 'yellow', tagText: 'Tình yêu', body: `Chúc mừng bé sắp tròn 1 tuổi! Hành trình 12 tháng đầu đời là hành trình phi thường. Mỗi ghi chép trong nhật ký này là một dấu yêu ba mẹ dành cho bé. 💕` }
+    ]
+  }
+};
+
+function buildMonthSelector() {
+  const sel = document.getElementById('monthSelector');
+  const labels = ['Sơ sinh','1 tháng','2 tháng','3 tháng','4 tháng','5 tháng','6 tháng','7 tháng','8 tháng','9 tháng','10 tháng','11 tháng'];
+  sel.innerHTML = labels.map((l,i) => `<button class="month-chip" data-month="${i}" onclick="selectMonth(${i}, this)">${l}</button>`).join('');
+}
+
+function updateMonthSelector() {
+  document.querySelectorAll('.month-chip').forEach(c => {
+    c.classList.toggle('active', parseInt(c.dataset.month) === selectedMonth);
+  });
+}
+
+function selectMonth(m, el) {
+  selectedMonth = m;
+  document.querySelectorAll('.month-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderRecommend();
+}
+
+function renderRecommend() {
+  const data = recommendations[selectedMonth] || recommendations[11];
+  const container = document.getElementById('recommendContent');
+  container.innerHTML = `<div class="log-form-card" style="background:linear-gradient(135deg,rgba(242,196,176,0.15),rgba(168,200,216,0.15));border-color:rgba(232,150,122,0.25);">
+    <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--text-dark);">🌸 ${data.title}</div>
+    <div style="font-size:12px;color:var(--text-light);margin-top:4px;">Hướng dẫn chăm sóc chi tiết theo giai đoạn phát triển</div>
+  </div>` + data.recs.map(r => `
+    <div class="rec-card ${r.type}">
+      <div class="rec-title"><span>${r.icon}</span>${r.title}</div>
+      <div class="rec-body">${r.body}</div>
+      <span class="rec-tag ${r.tag}">${r.tagText}</span>
+    </div>
+  `).join('');
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ========== START ==========
+// Initial clock
+document.getElementById('clockDisplay').textContent = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+</script>
+</body>
+</html>
